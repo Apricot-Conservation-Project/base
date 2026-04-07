@@ -15,6 +15,9 @@ import java.time.Duration;
 import java.time.Instant;
 
 public class CustomPlayer {
+    static int RANK_AT = 60000;
+    static int SUB = RANK_AT / 3;
+
     public Player player;
     public int playTime;
     public boolean connected;
@@ -28,6 +31,7 @@ public class CustomPlayer {
     public int survXp;
     public int plagueXp;
     public int wins;
+    public long lastActivity;
     int brokenBlocks = 0;
     boolean sus = false;
 
@@ -44,7 +48,7 @@ public class CustomPlayer {
                     + "[accent].\n" + with, 55, 10, 90, 0, 100, 0);
             return;
         }
-        int next = 10000 * (xp() / 10000 + 1);
+        int next = SUB * (xp() / SUB + 1);
         Call.infoPopup(player.con,
                 "[accent]Play time: [scarlet]" + Base.formatTime(Duration.ofMinutes(playTime)) + "[accent].\n" +
                         "[accent]XP: " + rank() + " [scarlet]"
@@ -84,7 +88,7 @@ public class CustomPlayer {
     }
 
     static int secondaryRank(int of) {
-        return (of / 10000) % 3 + 1;
+        return (of / SUB) % 3 + 1;
     }
 
     public boolean plague() {
@@ -103,6 +107,9 @@ public class CustomPlayer {
         if (!connected) {
             return;
         }
+        // no afk xp
+        if (Base.seconds - lastActivity > 5 * 60)
+            return;
 
         if (plague()) {
             plagueXp += add;
@@ -114,7 +121,7 @@ public class CustomPlayer {
         } else {
             player.sendMessage(message);
         }
-        if (((xp() - add) / 10000) != xp() / 10000 && !prestige()) {
+        if (((xp() - add) / SUB) != xp() / SUB && !prestige()) {
             Call.infoMessage(player.con(), "[gold]You ranked up to [gold]" + rank());
             updateName();
         }
@@ -137,7 +144,7 @@ public class CustomPlayer {
     }
 
     public static String plagueRank(int of) {
-        switch (of / 30000) {
+        switch (of / RANK_AT) {
             // give me macros
             case 0:
                 return String.format("[accent]<[white]%s%d[]>", UnitTypes.dagger.emoji(), secondaryRank(of));
@@ -192,12 +199,12 @@ public class CustomPlayer {
             default:
                 return String.format(
                         "[accent]<[#ce9153]W[#cc8a50]o[#ca834d]r[#c87c4a]l[#c67547]d[#c46e44] [#c26741]B[#c0603e]u[#be593b]r[#bc5238]n[#b64230]er[white]%d[accent]>",
-                        of / (30000 * 25));
+                        of / (RANK_AT * 25));
         }
     }
 
     public static String survRank(int of) {
-        switch (of / 30000) {
+        switch (of / RANK_AT) {
             case 0:
                 return String.format("[accent]<[white]%s%d[]>", Blocks.duo.emoji(), secondaryRank(of));
             case 1:
@@ -229,12 +236,12 @@ public class CustomPlayer {
             default:
                 return String.format(
                         "[accent]<[#a3e3d3]H[#a3e2cb]o[#a3e1c3]r[#a3e0bb]d[#a3dfb3]e[#a3deab] [#a3dda3]S[#a3dc9b]l[#a3db93]a[#a3da8b]y[#a1d073]er[white]%d[accent]>",
-                        of / (30000 * 14));
+                        of / (RANK_AT * 14));
         }
     }
 
-    public static final int hordeRank = 30000 * 14;
-    public static final int worldRank = 30000 * 25;
+    public static final int hordeRank = RANK_AT * 14;
+    public static final int worldRank = RANK_AT * 25;
 
     public boolean isHordeSlayer() {
         return survXp > hordeRank;

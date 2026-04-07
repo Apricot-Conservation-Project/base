@@ -5,9 +5,9 @@ plugins {
 
 
 version '1.0'
-
-sourceCompatibility = JavaVersion.VERSION_17
-
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+}
 sourceSets.main.java.srcDirs = ["src"]
 
 repositories{
@@ -18,7 +18,7 @@ repositories{
 
 ext{
     //the build number that this plugin is made for
-    mindustryVersion = 'v146'
+    mindustryVersion = 'v156'
 }
 
 dependencies{
@@ -30,9 +30,9 @@ dependencies{
 }
 
 
-jar{
-    archiveFileName = "${project.archivesBaseName}.jar"
-    from{
-        configurations.runtimeClasspath.collect{it.isDirectory() ? it : zipTree(it)}
-    }
-}
+// jar{
+//     archiveFileName = "${project.archivesBaseName}.jar"
+//     from{
+//         configurations.runtimeClasspath.collect{it.isDirectory() ? it : zipTree(it)}
+//     }
+// }

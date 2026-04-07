@@ -371,6 +371,7 @@ public class Base {
                 if (event.breaking) {
                     uuidMapping.get(event.unit.getPlayer().uuid()).addBroken();
                 }
+                uuidMapping.get(event.unit.getPlayer().uuid()).lastActivity = seconds;
             } catch (NullPointerException ignored) {
             }
 
@@ -380,7 +381,7 @@ public class Base {
                 return;
             Seq<Tile> tiles = event.tile.tile.getLinkedTiles(new Seq<>());
             var cPly = uuidMapping.get(event.player.uuid());
-            if (event.tile.block() instanceof PowerNode) {
+            if (event.tile.block instanceof PowerNode) {
                 for (Tile t : tiles) {
                     try {
                         historyHandler.addEntry(t.x, t.y,
