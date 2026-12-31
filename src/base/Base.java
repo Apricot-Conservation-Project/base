@@ -354,24 +354,22 @@ public class Base {
         });
 
         Events.on(EventType.BlockBuildEndEvent.class, event -> {
-            if (event.unit.getPlayer() == null) {
-                return;
-            }
             try {
+                var p = event.unit.getPlayer();
                 Seq<Tile> tiles = event.tile.getLinkedTiles(new Seq<>());
                 for (Tile t : tiles) {
                     historyHandler.addEntry(t.x, t.y,
                             (event.breaking ? "[red] - " : "[green] + ")
-                                    + uuidMapping.get(event.unit.getPlayer().uuid()).rawName + "[accent]:" +
+                                    + uuidMapping.get(p.uuid()).rawName + "[accent]:" +
                                     (event.breaking ? "[scarlet] broke [accent]this tile"
                                             : "[lime] placed [accent]" +
                                                     event.tile.block().name));
                 }
 
                 if (event.breaking) {
-                    uuidMapping.get(event.unit.getPlayer().uuid()).addBroken();
+                    uuidMapping.get(p.uuid()).addBroken();
                 }
-                uuidMapping.get(event.unit.getPlayer().uuid()).lastActivity = seconds;
+                uuidMapping.get(p.uuid()).lastActivity = seconds;
             } catch (NullPointerException ignored) {
             }
 
